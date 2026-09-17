@@ -45,7 +45,7 @@ class FeedbackLearningAgent:
             self.stats["already_engaged"] += 1
         elif cat == FeedbackOutcomeCategory.NOT_RELEVANT:
             self.stats["not_relevant"] += 1
-            self.hcp_cooldowns[submission.hcp_id] = datetime.utcnow()
+            self.hcp_cooldowns[submission.hcp_id] = datetime.now(timezone.utc)
 
         logger.info(
             f"Ingested feedback {submission.feedback_id} for HCP {submission.hcp_id}: {cat.value}"
