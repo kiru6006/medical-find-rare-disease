@@ -4,7 +4,7 @@
 
 The **`PatientFindingAgent`** is designed as a modular, decoupled micro-agent system optimized for commercial biopharma life sciences operations. It transforms raw, longitudinal, de-identified healthcare datasets into high-precision, explainable field force alerts while enforcing rigorous governance and compliance guardrails.
 
-The system is organized into **seven core functional agent engines** and an overarching **Governance Guardrail Layer**:
+The system is organized into **seven core functional agent engines**, a **Governance Guardrail Layer**, and an interactive **Commercial Intelligence Web Application Portal**:
 
 ```mermaid
 flowchart TD
@@ -31,9 +31,10 @@ flowchart TD
         AL[Audit & Lineage Logger]
     end
 
-    subgraph Field Interface [Commercial Field Force & CRM]
+    subgraph Presentation & Field Layer [Web Portal & Commercial Field Force]
+        WEB[Commercial Intelligence Web Portal]
         VEEVA[Veeva / Salesforce CRM Push Alerts]
-        PULL[Territory Call Planning (Pull)]
+        PULL[Territory Call Planning (Pull API)]
         REP[Field / Inside Sales Reps]
         FEEDBACK[Rep Action & Feedback Payload]
     end
@@ -48,7 +49,7 @@ flowchart TD
     A2 -->|HCP-Level Feature Vectors| A3
     A3 -->|Calibrated Probabilities| A4
     A3 -->|Probability Tiers| A5
-    A4 -->|SHAP Drivers & Narratives| A5
+    A4 -->|TreeSHAP Drivers & Narratives| A5
     A5 -->|Target & Action Pairs| GG
 
     GG -->|Compliance Approved| A6
@@ -56,13 +57,15 @@ flowchart TD
 
     A6 -->|Push Webhook| VEEVA
     A6 -->|Pull Query API| PULL
+    A6 -->|Static & REST API| WEB
 
+    WEB --> REP
     VEEVA --> REP
     PULL --> REP
 
     REP -->|Field Verification & Feedback| FEEDBACK
     FEEDBACK --> A7
-    A7 -->|Calibration Updates & False Positive Rules| A3
+    A7 -->|Calibration Updates & Cooldowns| A3
     A7 -->|Audit Log| AL
 ```
 
@@ -77,7 +80,7 @@ flowchart TD
   - `hcp_profiles.csv` (NPI/HCP ID, Specialty, Affiliated Health System, Decile, Location)
   - `crm_activity.csv` (Historical details, digital touches, last call date)
   - `territories.csv` (Territory ID, Assigned Rep, Regional Director)
-- **Key Outputs**: Clean, validated relational DataFrames ready for downstream feature extraction.
+- **Key Outputs**: Clean, validated relational datasets ready for downstream feature extraction.
 - **Fail-Safe Mechanism**: Zero-tolerance validator that halts execution if direct identifiers or malformed mandatory fields are detected.
 
 ### 2.2. Feature Engineering Agent (`feature_engineering.py`)
@@ -88,7 +91,7 @@ flowchart TD
   3. **Specialist Referral Graph Centrality**: Degree of outgoing patient referrals to regional Centers of Excellence (CoEs).
   4. **Therapy Switching & Refractory Patterns**: Proportion of patients failing first-line standard of care regimens.
   5. **HCP Patient Density**: Relative concentration of candidate-profile patients per individual HCP.
-- **Key Output**: Feature matrix $X \in \mathbb{R}^{N \times D}$ where $N$ is the HCP universe ($N \approx 25,000$) and $D$ is the engineered feature dimensionality.
+- **Key Output**: Feature matrix $X \in \mathbb{R}^{N \times D}$ where $N$ is the HCP universe ($N = 25,000$) and $D$ is the engineered feature dimensionality.
 
 ### 2.3. Candidate Scoring Agent (`scoring.py`)
 - **Primary Function**: Executes probabilistic machine learning inference to score and rank HCPs based on the likelihood of managing clinically on-label rare disease candidates.
@@ -128,11 +131,22 @@ flowchart TD
   - `FALSE_POSITIVE`: Physician does not see relevant disease area or patients were miscoded.
   - `ALREADY_ENGAGED`: Account is already being actively managed by another team.
   - `NEEDS_MORE_EVIDENCE`: Rep requested deeper referral pathway data.
-- **Adaptive Action**: Updates HCP suppression lists, calculates territory-level precision, and triggers retraining cycles when feedback thresholds are met.
+- **Adaptive Action**: Updates HCP suppression lists, calculates territory-level precision (rolling PPV), and triggers retraining cycles when feedback thresholds are met.
 
 ---
 
-## 3. Human-in-the-Loop (HITL) Governance Checkpoints
+## 3. Web Application & Visual Intelligence Layer (`static/index.html`)
+
+The frontend portal delivers an interactive single-page application built on a biopharma glassmorphic design system:
+1. **Executive Command Center**: Real-time KPI summary cards, Target Compression Funnel visualization, and top territory candidate density charts.
+2. **Territory Call Planner**: Searchable, filterable target grid across 40 territories with candidate probability bars and Next Best Action previews.
+3. **Explainable HCP 360 Drawer**: Slide-out dossier rendering TreeSHAP attribution waterfall bars, plain-English drivers, approved PDF monograph links, and 1-click Veeva CRM push simulation.
+4. **Interactive Rep Feedback Hub**: Field validation modal providing immediate rolling PPV recalculation.
+5. **Governance Audit Inspector**: Searchable live stream of Zero-PHI assertions and compliance certifications.
+
+---
+
+## 4. Human-in-the-Loop (HITL) Governance Checkpoints
 
 ```
 +----------------------------------------------------------------------------------------------------+
@@ -152,40 +166,29 @@ flowchart TD
 +----------------------------------------------------------------------------------------------------+
 ```
 
-1. **Checkpoint 1 (Pre-Scoring Data Ingestion)**: Automated schema contract validation and PHI scanning before data enters the feature store.
-2. **Checkpoint 2 (Model Validation & Calibration)**: Data science lead inspects calibration curves, top-decile lift, and false-positive rates before deploying updated model weights.
-3. **Checkpoint 3 (Alert Compliance Linting)**: The `GovernanceGuardrail` scans 100% of alert payloads for prohibited diagnostic terminology and PHI leakage.
-4. **Checkpoint 4 (Field Rep Review)**: The field rep retains full human discretion to accept, dismiss, or modify the recommended call plan.
-
 ---
 
-## 4. Deployment Architecture
-
-The system can be deployed as a containerized microservice suite:
+## 5. Deployment Architecture
 
 ```
 +----------------------------------------------------------------------------------------------------+
 |                                  Production Deployment Topology                                    |
 +----------------------------------------------------------------------------------------------------+
 |                                                                                                    |
-|  [ Client / CRM Webhook / UI ]                                                                     |
+|  [ Browser / iPad Client (Field Reps & Brand Directors) ]                                          |
 |                |                                                                                   |
 |                v                                                                                   |
 |  [ Ingress / Reverse Proxy (NGINX / Envoy) ]                                                       |
 |                |                                                                                   |
 |                v                                                                                   |
 |  [ FastAPI Application Server (Uvicorn / Gunicorn) ]                                                |
-|       |                     |                       |                                              |
-|       v                     v                       v                                              |
-|  [ Scoring Engine ]   [ Explainability Engine ] [ Governance Engine ]                              |
-|       |                     |                       |                                              |
-|       +---------------------+-----------------------+                                              |
-|                             |                                                                      |
-|                             v                                                                      |
-|  [ Storage Layer: PostgreSQL (Metadata/CRM) | Redis (Cache/Rate Limit) | Object Store (Artifacts) ]|
-|                             |                                                                      |
-|                             v                                                                      |
-|  [ Scheduled Orchestration: Prefect / Airflow (Weekly Batch Scoring Jobs) ]                        |
+|   ├── Static File Handler (`/` -> `static/index.html`)                                             |
+|   ├── REST Endpoints (`/api/dashboard/stats`, `/api/territories`, `/alerts`, `/feedback`)         |
+|   ├── Core Sub-Agents (Intake, Features, Scoring, TreeSHAP, NBA, CRM, Feedback)                    |
+|   └── Governance & Compliance Guardrail                                                            |
+|                |                                                                                   |
+|                v                                                                                   |
+|  [ Storage Layer: In-Memory / PostgreSQL / Redis / MLflow Artifacts ]                              |
 |                                                                                                    |
 +----------------------------------------------------------------------------------------------------+
 ```

@@ -1,48 +1,52 @@
-# CRM Integration & Field Force Workflow
+# CRM Integration, Web Portal & Field Force Workflow
 
 ## 1. Overview & Objectives
 
 The primary commercial objective of `PatientFindingAgent` is to bridge advanced predictive analytics with the day-to-day workflow of biopharma field representatives (Key Account Managers, Territory Managers, Inside Sales).
 
-The integration supports two complementary operational modes:
-1. **Push Alert Workflow**: Proactively pushes urgent, high-confidence candidate signals directly into the rep's CRM inbox.
-2. **Pull-Based Call Planning Workflow**: Enables reps to dynamically filter and plan weekly geographic routing based on calibrated HCP prioritization scores.
+The integration supports three complementary operational modes:
+1. **Interactive Commercial Intelligence Web Portal**: Enables territory managers to visually filter accounts, inspect TreeSHAP drivers, and simulate CRM dispatch.
+2. **Push Alert Workflow**: Proactively pushes urgent, high-confidence candidate signals directly into the rep's CRM inbox (Veeva / Salesforce).
+3. **Pull-Based Call Planning Workflow**: Supplies REST endpoints for automated route planning based on calibrated HCP prioritization scores.
 
 ```mermaid
 sequenceDiagram
     autonumber
     participant DSE as PatientFindingAgent Engine
+    participant WEB as Web Intelligence Portal
     participant CRM as CRM System (Veeva / Salesforce)
     participant REP as Field Sales Rep
     participant HCP as Healthcare Provider (Clinic)
     participant FBL as Feedback Learning Agent
 
     Note over DSE: Weekly Batch Scoring & Anomaly Detection
+    DSE->>WEB: Live KPI Dashboard & Territory Grids
     DSE->>CRM: Push High-Priority Alert Payload (HTTP Webhook)
     CRM->>REP: Notification in CRM Task List / Today View
-    REP->>CRM: Reviews Alert Rationale & Top Drivers (SHAP)
+    REP->>WEB: Opens HCP 360 Drawer to inspect SHAP Drivers
     REP->>HCP: Conducts In-Person Educational Detailing Call
-    REP->>CRM: Logs Call & Submits Structured Alert Feedback
-    CRM->>FBL: Transmits Feedback Event (Confirmed / False Positive)
-    FBL->>DSE: Updates Territory Calibration & Suppression Rules
+    REP->>WEB: Logs Call & Submits Structured Alert Feedback
+    WEB->>FBL: Transmits Feedback Event (Confirmed / False Positive)
+    FBL->>DSE: Updates Territory Calibration, Cooldowns & Rolling PPV
 ```
 
 ---
 
-## 2. Push vs. Pull Workflow Details
+## 2. Push, Pull & Web Portal Workflow Details
 
-### 2.1. Push Alerts (Event-Driven / High Priority)
+### 2.1. Commercial Intelligence Web Portal (`/`)
+- **Dashboard View**: Executive tracking of the 25k $\to$ 1k Target Compression Funnel, high-density territories, and real-time rolling PPV.
+- **Territory Call Planner Grid**: Instant multi-criteria filtering by territory, specialty, priority tier, and physician name.
+- **HCP 360 Slide-Out Drawer**: Detailed view rendering exact TreeSHAP feature attributions, plain-English drivers, approved PDF monograph links, and 1-click Veeva push dispatch.
+
+### 2.2. Push Alerts (Event-Driven / High Priority)
 - **Trigger**: An HCP crosses the high-priority score threshold ($\ge 0.75$) due to a recent surge in symptom cluster diagnoses or specialist referral activity.
 - **Delivery**: Instant JSON webhook delivery into the rep's CRM notification panel (Veeva Suggestions / Salesforce Next Best Action).
 - **Target Response Time**: Reps are requested to acknowledge or action push alerts within 14 calendar days.
 
-### 2.2. Pull-Based Call Planning (Weekly / Monthly Routing)
+### 2.3. Pull-Based Call Planning (Weekly / Monthly Routing)
 - **Trigger**: Rep opens the Territory Planning module in CRM or the analytics portal.
-- **Delivery**: Filterable interactive list sorted by:
-  - Priority Tier (`HIGH`, `MEDIUM`, `LOW`)
-  - Sub-Specialty (e.g., Heart Failure, Neuropathy, Geneticists)
-  - Geographic Proximity / Zip3 cluster
-  - Days Since Last Detailing Interaction
+- **Delivery**: Filterable interactive list sorted by priority tier, specialty, and candidate probability score.
 
 ---
 
@@ -67,79 +71,78 @@ sequenceDiagram
 |                               |                                                                    |
 |                               v                                                                    |
 |                     [ FEEDBACK_SUBMITTED ]                                                         |
+|                               |                                                                    |
+|                               v                                                                    |
+|                [ RECALIBRATE ROLLING PPV ]                                                         |
 |                                                                                                    |
 +----------------------------------------------------------------------------------------------------+
 ```
-
-1. **GENERATED**: Created by `CRMAlertAgent` and validated by `GovernanceGuardrail`.
-2. **PENDING_REP_REVIEW**: Visible in the rep's CRM queue.
-3. **ACCEPTED**: Rep schedules a call or adds HCP to immediate weekly routing.
-4. **DISMISSED**: Rep rejects alert; system prompts for dismissal reason.
-5. **DETAIL_LOGGED**: In-person or digital interaction completed.
-6. **FEEDBACK_SUBMITTED**: Ground truth proxy feedback transmitted back to `FeedbackLearningAgent`.
 
 ---
 
 ## 4. Rep Feedback Taxonomy & Model Adaptation
 
-When completing an interaction or dismissing an alert, field reps select from a standardized feedback taxonomy:
+When completing an interaction or dismissing an alert, field reps select from a standardized feedback taxonomy directly in the Web Portal or CRM:
 
 | Feedback Category | Description | Agent Pipeline Adaptation |
 | :--- | :--- | :--- |
-| `CONFIRMED_PROXY_MATCH` | Physician confirmed treating patients presenting with the described symptom cluster. | Positive reinforcement; reinforces feature weights for related specialty profiles. |
-| `FALSE_POSITIVE` | Physician confirmed they do not treat or see patients in this therapeutic area. | Adds HCP to 90-day cooldown suppression list; updates false-positive penalty weights. |
+| `CONFIRMED_PROXY_MATCH` | Physician confirmed treating patients presenting with the described symptom cluster. | Positive reinforcement; recalculates rolling PPV upward; reinforces feature weights. |
+| `FALSE_POSITIVE` | Physician confirmed they do not treat or see patients in this therapeutic area. | Adds HCP to 90-day cooldown suppression list; recalculates PPV. |
 | `ALREADY_ENGAGED` | Physician is already under active co-management or clinical trial protocol. | Suppresses commercial push alerts; maintains monitoring status. |
 | `NEEDS_MORE_EVIDENCE` | Rep requested additional referral pathway context before calling. | Queues detailed referral network report generation for territory analytics. |
 
 ---
 
-## 5. Example Production CRM Alert Payload (Veeva / Salesforce)
+## 5. Example Production CRM Alert Payload
 
 ```json
 {
-  "alert_id": "ALT-20260918-HCP8492",
-  "version": "1.2.0",
+  "alert_id": "ALT-20260917-HCP00033",
+  "version": "1.4.0",
   "hcp": {
-    "hcp_id": "HCP-8492",
+    "hcp_id": "HCP-00033",
     "npi_proxy": "9901827461",
-    "name": "Dr. Eleanor Vance, MD",
+    "name": "Dr. Charles Davis, MD",
     "specialty": "Cardiology",
     "sub_specialty": "Heart Failure & Transplantation",
-    "institution": "Metro Health Medical Center",
-    "territory_id": "TERR-NE-04",
-    "assigned_rep": "Alex Taylor"
+    "institution": "University Cardiovascular Institute",
+    "territory_id": "TERR-SO-27",
+    "assigned_rep": "Rep B 27"
   },
   "prioritization": {
     "priority_tier": "HIGH",
-    "candidate_probability_score": 0.892,
+    "candidate_probability_score": 1.0,
     "confidence_level": "HIGH",
     "rank_in_territory": 1
   },
   "explanation": {
-    "summary": "High concentration of unexplained left ventricular hypertrophy (LVH) co-occurring with peripheral neuropathy and carpal tunnel release history within the past 18 months. Referral velocity to regional Amyloidosis Center has increased 3x.",
+    "summary": "Prioritized due to observable clinical proxy signals: surge in outward patient referrals to regional center of excellence, co-occurring with high concentration of unexplained cardiac, neuropathic, and musculoskeletal symptoms, and co-occurrence of left ventricular hypertrophy and peripheral neuropathy. Confidence level is HIGH. Subject to authorized field review.",
     "top_contributing_signals": [
       {
-        "signal_code": "SIG_LVH_NEUROPATHY_CLUSTER",
-        "description": "Unexplained LVH co-occurring with peripheral neuropathy",
-        "attribution_weight": 0.38
+        "signal_code": "feat_coe_referral_velocity",
+        "description": "Surge in outward patient referrals to regional Center of Excellence",
+        "attribution_weight": 7.425
       },
       {
-        "signal_code": "SIG_DIAGNOSTIC_DELAY_24M",
-        "description": "Multi-specialist diagnostic latency exceeding 24 months",
-        "attribution_weight": 0.27
+        "signal_code": "feat_symptom_triad_count_36m",
+        "description": "High concentration of unexplained cardiac, neuropathic, and musculoskeletal symptoms",
+        "attribution_weight": 7.35
       },
       {
-        "signal_code": "SIG_REFRACTORY_HF_TREATMENT",
-        "description": "Unresponsive standard heart failure medical therapy",
-        "attribution_weight": 0.21
+        "signal_code": "feat_lvh_with_neuropathy_ratio",
+        "description": "Co-occurrence of left ventricular hypertrophy and peripheral neuropathy",
+        "attribution_weight": 1.85
       }
     ]
   },
   "next_best_action": {
-    "recommended_action_code": "NBA_DETAIL_DIFFERENTIAL_DX",
-    "action_title": "Schedule In-Person Educational Detailing",
-    "action_description": "Schedule in-person educational detailing on differential diagnosis markers; provide disease awareness monograph.",
-    "suggested_materials": ["MAT-ATTR-DIFF-DX-2026.pdf", "MAT-TESTING-LOCATOR-CARD.pdf"],
+    "recommended_action_code": "NBA_ACADEMIC_COE_EXCHANGE",
+    "action_title": "Coordinate Medical Affairs / MSL Engagement",
+    "action_description": "Notify Medical Science Liaison for reactive scientific exchange on emerging diagnostic criteria.",
+    "suggested_materials": [
+      "MAT-PEER-REVIEWED-ATTR-CONSENSUS.pdf",
+      "MAT-CLINICAL-TRIAL-UPDATE.pdf"
+    ],
     "channel": "CRM_PUSH_ALERT"
   },
   "governance": {
@@ -149,8 +152,8 @@ When completing an interaction or dismissing an alert, field reps select from a 
     "disclaimer": "Commercial analytics only. Does not diagnose patients or provide medical advice. Subject to human review."
   },
   "metadata": {
-    "created_at": "2026-09-18T09:30:00Z",
-    "expires_at": "2026-10-18T09:30:00Z",
+    "created_at": "2026-09-17T18:07:48.511703Z",
+    "expires_at": "2026-10-17T18:07:48.511633Z",
     "scoring_model_version": "v1.4-lightgbm-calibrated"
   }
 }

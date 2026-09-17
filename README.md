@@ -2,23 +2,29 @@
 
 [![Python 3.10+](https://img.shields.io/badge/python-3.10+-blue.svg)](https://www.python.org/downloads/)
 [![FastAPI](https://img.shields.io/badge/FastAPI-0.110+-green.svg)](https://fastapi.tiangolo.com/)
+[![Pydantic v2](https://img.shields.io/badge/Pydantic-v2-e92063.svg)](https://docs.pydantic.dev/)
+[![LightGBM](https://img.shields.io/badge/LightGBM-4.7.0-brightgreen.svg)](https://lightgbm.readthedocs.io/)
+[![Scikit-Learn](https://img.shields.io/badge/scikit--learn-1.9+-orange.svg)](https://scikit-learn.org/)
+[![UI: Web Portal](https://img.shields.io/badge/UI-Commercial%20Intelligence%20Portal-00d2ff.svg)]()
+[![Compliance](https://img.shields.io/badge/Governance-Non--Diagnostic%20%7C%20Zero--PHI-10b981.svg)]()
 [![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg)](https://opensource.org/licenses/MIT)
-[![Compliance](https://img.shields.io/badge/Governance-Non--Diagnostic%20%7C%20De--Identified-orange.svg)]()
 
-> **An AI/ML-driven commercial analytics and field force orchestration agent for rare disease therapeutics**, inspired by the [Trinity Life Sciences Case Study](https://trinitylifesciences.com/resources/improving-targeting-precision-and-field-force-direction-through-aiml-based-patient-finding/) on improving targeting precision and field direction through AIML-based patient finding.
+> **An enterprise-grade AI/ML commercial analytics and field force orchestration agent for rare disease therapeutics**, inspired by the [Trinity Life Sciences Case Study](https://trinitylifesciences.com/resources/improving-targeting-precision-and-field-force-direction-through-aiml-based-patient-finding/) on improving targeting precision and field direction through AIML-based patient finding.
+
+**GitHub Repository**: [https://github.com/kiru6006/rare-disease-patient-finding-agent](https://github.com/kiru6006/rare-disease-patient-finding-agent)
 
 ---
 
 ## 🎯 Executive Summary & Mission
 
-Identifying diagnosed or clinically eligible patients with rare diseases is one of the most critical challenges in biopharma commercialization. With traditional broad-scale deciling, commercial field teams are forced to target over **25,000+ Healthcare Providers (HCPs)** with low hit rates, high rep fatigue, and delayed patient access to life-transforming therapies.
+Identifying diagnosed or clinically eligible patients with rare diseases is one of the most critical challenges in biopharma commercialization. With traditional broad-scale volume deciling, commercial field teams are forced to target over **25,000+ Healthcare Providers (HCPs)** with low hit rates, high rep fatigue, and delayed patient access to life-transforming therapies.
 
 `PatientFindingAgent` transforms this paradigm by:
 1. Ingesting de-identified/synthetic longitudinal patient journey events, diagnostic clusters, specialist referral pathways, and CRM history.
 2. Learning complex diagnostic patterns from historical on-therapy/on-label patient cohorts.
 3. Scoring and prioritizing HCPs who have a high likelihood of managing clinically eligible treatment candidates.
-4. **Narrows HCP universe from 25,000+ HCPs down to ~1,000 high-priority targets** with explainable drivers.
-5. Delivering **push alerts** and **pull-based call planning** into field CRMs (e.g., Veeva, Salesforce Health Cloud) with recommended **Next Best Actions (NBA)**.
+4. **Narrowing the HCP universe from 25,000+ HCPs down to ~1,000 high-priority targets** with explainable drivers.
+5. Delivering **push alerts** and **pull-based call planning** through an **Interactive Web Intelligence Portal** and CRM webhooks (Veeva / Salesforce) with recommended **Next Best Actions (NBA)**.
 6. Closing the loop with field feedback to continuously calibrate prioritization models under strict **Responsible AI & Non-Diagnostic compliance boundaries**.
 
 ```
@@ -32,7 +38,7 @@ Identifying diagnosed or clinically eligible patients with rare diseases is one 
 |                                                                                                    |
 |                                                     |                                              |
 |                                                     v                                              |
-|                                       [ Explanation Agent (SHAP) ]                                 |
+|                                       [ Explanation Agent (TreeSHAP) ]                             |
 |                                                     |                                              |
 |                                                     v                                              |
 |                                       [ Next Best Action Agent ]                                   |
@@ -41,18 +47,18 @@ Identifying diagnosed or clinically eligible patients with rare diseases is one 
 |                                  [ Governance & Compliance Guardrails ]                            |
 |                                                     |                                              |
 |                                                     v                                              |
-|                                   [ CRM Push / Pull Alert Dispatcher ]                             |
-|                                                     |                                              |
-|                                                     v                                              |
 |                 +-----------------------------------+-----------------------------------+          |
 |                 |                                                                       |          |
 |                 v                                                                       v          |
-|     [ Push Alerts to CRM (Veeva) ]                                         [ Rep Pull Call Planning ]|
+|     [ Push Alerts to CRM (Veeva) ]                             [ Web Portal & Call Planning (Pull) ]|
 |                 |                                                                       |          |
 |                 +-----------------------------------+-----------------------------------+          |
 |                                                     |                                              |
 |                                                     v                                              |
 |                                      [ Rep Feedback Learning Agent ]                               |
+|                                                     |                                              |
+|                                                     v                                              |
+|                                    [ Rolling Field PPV Recalculation ]                             |
 |                                                                                                    |
 +----------------------------------------------------------------------------------------------------+
 ```
@@ -75,14 +81,23 @@ Identifying diagnosed or clinically eligible patients with rare diseases is one 
 
 ---
 
-## 🔬 Core Capabilities
+## 🔬 Core Capabilities & Available Tech Stack
+
+### 1. Technology Architecture
+- **Backend Application**: Python 3.10+, FastAPI, Pydantic v2 & Pydantic-Settings, Uvicorn ASGI.
+- **Machine Learning & Analytics**: LightGBM, Scikit-learn, Pandas, NumPy, TreeSHAP explainability formulation, Isotonic probability calibration.
+- **Frontend & Web Portal**: Modern HTML5 / CSS3 / Vanilla JavaScript Single Page Application (SPA) with a Biopharma Glassmorphic Design System, Google Fonts (`Inter` / `Outfit`), dynamic Target Compression Funnel, HCP 360 Slide-out Drawer, and interactive Feedback Modal.
+- **Governance Layer**: Regex-based Zero-PHI scanner and non-diagnostic phrase blacklist linter.
+- **Testing & Tooling**: Pytest automated test suite (14/14 tests passing), Jupyter Notebooks, Docker containerization.
+
+### 2. Multi-Agent Microservices
 
 | Sub-Agent Component | Core Responsibility |
 | :--- | :--- |
 | **1. Data Intake Agent** | Validates, standardizes, and ingests longitudinal claims, lab proxies, referral links, and CRM history. |
 | **2. Feature Engineering Agent** | Computes symptom proxy density, diagnostic delay vectors, specialist proximity, and time-to-treatment features. |
 | **3. Candidate Scoring Agent** | Trains and applies calibrated probabilistic models (LightGBM/XGBoost) to rank HCPs on candidate likelihood. |
-| **4. Explanation Agent** | Generates SHAP-based plain-English signal summaries and confidence tiers for field reps. |
+| **4. Explanation Agent** | Generates TreeSHAP-based plain-English signal summaries and confidence tiers for field reps. |
 | **5. Next Best Action Agent** | Determines compliant field interventions (e.g., educational detailing, medical science liaison routing, digital touchpoints). |
 | **6. CRM Alert Agent** | Formats and dispatches structured JSON payloads for CRM webhooks (Push) and territory-level filtering (Pull). |
 | **7. Feedback Learning Agent** | Collects rep validation feedback (*Confirmed Proxy Match*, *False Positive*, *Prior Touchpoint*) to adjust calibration. |
@@ -92,11 +107,11 @@ Identifying diagnosed or clinically eligible patients with rare diseases is one 
 
 ## 🚀 Quickstart Guide
 
-### 1. Prerequisites & Environment Setup
+### 1. Environment Setup
 
 ```bash
 # Clone the repository
-git clone https://github.com/your-org/rare-disease-patient-finding-agent.git
+git clone https://github.com/kiru6006/rare-disease-patient-finding-agent.git
 cd rare-disease-patient-finding-agent
 
 # Create virtual environment
@@ -104,33 +119,33 @@ python3 -m venv .venv
 source .venv/bin/activate
 
 # Install dependencies
-pip install -e .
+pip install -e . pytest
 ```
 
 ### 2. Generate Synthetic Datasets
 
-Generate a high-fidelity synthetic benchmark dataset of 25,000 HCPs and longitudinal patient journey events:
+Generate a high-fidelity synthetic benchmark dataset of 25,000 HCPs and longitudinal patient journey events in seconds:
 
 ```bash
 python data/generate_synthetic_data.py
 ```
 
-### 3. Run the End-to-End Pipeline Demo
+### 3. Launch the Interactive Commercial Intelligence Web Portal
 
-Execute the full patient-finding pipeline, scoring HCPs, validating compliance, and producing sample CRM alerts:
+Start the FastAPI service which automatically serves the web portal UI at root `/`:
+
+```bash
+uvicorn patient_finding_agent.main:app --host 127.0.0.1 --port 8000 --reload
+```
+
+- 🌐 **Web Portal**: [http://127.0.0.1:8000/](http://127.0.0.1:8000/)
+- 📖 **OpenAPI / Swagger Docs**: [http://127.0.0.1:8000/docs](http://127.0.0.1:8000/docs)
+
+### 4. Run CLI Demo Mode
 
 ```bash
 python -m patient_finding_agent.main --demo
 ```
-
-### 4. Launch the FastAPI Service
-
-Start the interactive REST API service for CRM webhooks and call planning:
-
-```bash
-uvicorn patient_finding_agent.main:app --host 0.0.0.0 --port 8000 --reload
-```
-Navigate to `http://localhost:8000/docs` to explore the OpenAPI Swagger documentation.
 
 ### 5. Run Automated Tests
 
@@ -142,29 +157,42 @@ pytest tests/ -v
 
 ## 📊 Example CRM Alert Output
 
-Below is an example of an explainable alert dispatched into the field CRM:
-
 ```json
 {
-  "alert_id": "ALT-20260918-HCP8492",
-  "hcp_id": "HCP-8492",
-  "hcp_name": "Dr. Eleanor Vance, MD",
-  "specialty": "Cardiology / Heart Failure",
-  "territory_id": "TERR-NE-04",
+  "alert_id": "ALT-20260917-HCP00033",
+  "hcp_id": "HCP-00033",
+  "hcp_name": "Dr. Charles Davis, MD",
+  "specialty": "Cardiology",
+  "institution": "University Cardiovascular Institute",
+  "territory_id": "TERR-SO-27",
   "priority_tier": "HIGH",
-  "candidate_probability_score": 0.892,
+  "candidate_probability_score": 1.0,
   "confidence_level": "HIGH",
-  "explanation_summary": "High concentration of unexplained left ventricular hypertrophy (LVH) co-occurring with peripheral neuropathy and carpal tunnel release history within the past 18 months. Referral velocity to regional Amyloidosis Center has increased 3x.",
+  "explanation_summary": "Prioritized due to observable clinical proxy signals: surge in outward patient referrals to regional center of excellence, co-occurring with high concentration of unexplained cardiac, neuropathic, and musculoskeletal symptoms, and co-occurrence of left ventricular hypertrophy and peripheral neuropathy. Confidence level is HIGH. Subject to authorized field review.",
   "top_contributing_signals": [
-    {"signal_name": "LVH_with_Neuropathy_Cluster", "attribution_weight": 0.38},
-    {"signal_name": "Diagnostic_Delay_Exceeding_24M", "attribution_weight": 0.27},
-    {"signal_name": "Unresponsive_Standard_HF_Regimen", "attribution_weight": 0.21}
+    {
+      "signal_name": "feat_coe_referral_velocity",
+      "signal_description": "Surge in outward patient referrals to regional Center of Excellence",
+      "attribution_weight": 7.425
+    },
+    {
+      "signal_name": "feat_symptom_triad_count_36m",
+      "signal_description": "High concentration of unexplained cardiac, neuropathic, and musculoskeletal symptoms",
+      "attribution_weight": 7.35
+    },
+    {
+      "signal_name": "feat_lvh_with_neuropathy_ratio",
+      "signal_description": "Co-occurrence of left ventricular hypertrophy and peripheral neuropathy",
+      "attribution_weight": 1.85
+    }
   ],
-  "recommended_action": "Schedule in-person educational detailing on differential diagnosis markers; provide disease awareness monograph.",
+  "recommended_action": "Notify Medical Science Liaison for reactive scientific exchange on emerging diagnostic criteria.",
+  "suggested_materials": [
+    "MAT-PEER-REVIEWED-ATTR-CONSENSUS.pdf",
+    "MAT-CLINICAL-TRIAL-UPDATE.pdf"
+  ],
   "channel": "CRM_PUSH_ALERT",
-  "review_status": "PENDING_REP_REVIEW",
-  "compliance_verified": true,
-  "created_at": "2026-09-18T09:30:00Z"
+  "compliance_verified": true
 }
 ```
 
@@ -176,6 +204,7 @@ Below is an example of an explainable alert dispatched into the field CRM:
 rare-disease-patient-finding-agent/
 ├── README.md                                 # Project overview & quickstart
 ├── pyproject.toml                            # Dependencies and build configuration
+├── .gitignore                                # Git ignore rules
 ├── configs/
 │   ├── model_config.yaml                     # ML hyperparameters, features, thresholds
 │   ├── alert_rules.yaml                      # Priority tiers, NBA rules, routing
@@ -189,7 +218,7 @@ rare-disease-patient-finding-agent/
 │   ├── responsible_ai_and_compliance.md      # Non-diagnostic guardrails, HIPAA safe harbor
 │   ├── crm_workflow.md                       # Veeva/Salesforce Push & Pull workflows
 │   ├── evaluation_plan.md                    # Offline backtesting, A/B pilots, KPIs
-│   ├── implementation_plan.md                # 8-week MVP timeline & team structure
+│   ├── implementation_plan.md                # 8-Week MVP timeline & team structure
 │   ├── interview_talking_points.md           # Executive & technical interview scripts
 │   └── demo_script.md                        # Step-by-step interactive demo script
 ├── src/
@@ -201,11 +230,13 @@ rare-disease-patient-finding-agent/
 │       ├── data_intake.py                    # DataIntakeAgent: ingestion & validation
 │       ├── feature_engineering.py            # FeatureEngineeringAgent: temporal & graph features
 │       ├── scoring.py                        # CandidateScoringAgent: calibrated ML models
-│       ├── explanations.py                   # ExplanationAgent: SHAP & plain-English drivers
+│       ├── explanations.py                   # ExplanationAgent: TreeSHAP drivers & summaries
 │       ├── next_best_action.py               # NextBestActionAgent: rule & policy engine
 │       ├── crm_alerts.py                     # CRMAlertAgent: push/pull dispatching
-│       ├── feedback.py                       # FeedbackLearningAgent: loop calibration
-│       └── governance.py                     # GovernanceGuardrail: non-diagnostic & zero-PHI audit
+│       ├── feedback.py                       # FeedbackLearningAgent: loop calibration & PPV
+│       ├── governance.py                     # GovernanceGuardrail: non-diagnostic & zero-PHI audit
+│       └── static/
+│           └── index.html                    # Commercial Intelligence Web Application UI
 ├── data/
 │   ├── synthetic/                            # De-identified CSV files
 │   └── generate_synthetic_data.py            # Synthetic journey & HCP data generator
@@ -226,24 +257,6 @@ rare-disease-patient-finding-agent/
 
 ---
 
-## 📚 Detailed Documentation Index
-
-For in-depth architectural, technical, and operational specifications, review the complete documentation suite in `docs/`:
-
-1. [Business Case & Trinity Study Alignment](docs/business_case.md)
-2. [Product Requirements Document (PRD)](docs/product_requirements.md)
-3. [Agent Architecture & System Design](docs/agent_architecture.md)
-4. [Data Model & Synthetic Schema Dictionary](docs/data_model.md)
-5. [ML Approach, Calibration & Explainability](docs/ml_approach.md)
-6. [Responsible AI & Compliance Framework](docs/responsible_ai_and_compliance.md)
-7. [CRM Workflow & Next Best Action Integration](docs/crm_workflow.md)
-8. [Evaluation Plan & Field Pilot Framework](docs/evaluation_plan.md)
-9. [8-Week Implementation & Delivery Plan](docs/implementation_plan.md)
-10. [Executive & Technical Interview Talking Points](docs/interview_talking_points.md)
-11. [Interactive Demo Script](docs/demo_script.md)
-
----
-
 ## 🛡️ License
 
-This project is licensed under the MIT License. See [LICENSE](LICENSE) for details.
+This project is licensed under the MIT License.
