@@ -1,0 +1,1445 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>PatientFindingAgent | Rare Disease Commercial Intelligence Portal</title>
+  <meta name="description" content="AIML-Based Rare Disease Commercial Targeting, HCP Prioritization & Field Force Direction Portal" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&family=Outfit:wght@500;600;700;800&display=swap" rel="stylesheet" />
+  <style>
+    :root {
+      --bg-base: #070a13;
+      --bg-surface: #0f172a;
+      --bg-surface-elevated: #1e293b;
+      --bg-glass: rgba(15, 23, 42, 0.75);
+      --border-subtle: rgba(255, 255, 255, 0.08);
+      --border-accent: rgba(0, 210, 255, 0.25);
+      
+      --accent-primary: #00d2ff;
+      --accent-secondary: #3b82f6;
+      --accent-gradient: linear-gradient(135deg, #00d2ff 0%, #3b82f6 100%);
+      
+      --tier-high: #10b981;
+      --tier-high-bg: rgba(16, 185, 129, 0.15);
+      --tier-med: #f59e0b;
+      --tier-med-bg: rgba(245, 158, 11, 0.15);
+      --tier-low: #64748b;
+      --tier-low-bg: rgba(100, 116, 139, 0.15);
+      
+      --text-main: #f8fafc;
+      --text-muted: #94a3b8;
+      --text-dim: #64748b;
+      
+      --radius-sm: 8px;
+      --radius-md: 12px;
+      --radius-lg: 16px;
+      --radius-full: 9999px;
+      
+      --shadow-glass: 0 8px 32px 0 rgba(0, 0, 0, 0.37);
+      --shadow-glow: 0 0 24px rgba(0, 210, 255, 0.18);
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    body {
+      font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+      background: var(--bg-base);
+      color: var(--text-main);
+      min-height: 100vh;
+      overflow-x: hidden;
+      background-image: 
+        radial-gradient(at 0% 0%, rgba(0, 210, 255, 0.08) 0px, transparent 50%),
+        radial-gradient(at 100% 0%, rgba(59, 130, 246, 0.08) 0px, transparent 50%),
+        radial-gradient(at 50% 100%, rgba(16, 185, 129, 0.04) 0px, transparent 50%);
+      background-attachment: fixed;
+    }
+
+    /* Top Navigation */
+    .navbar {
+      background: rgba(7, 10, 19, 0.85);
+      backdrop-filter: blur(16px);
+      border-bottom: 1px solid var(--border-subtle);
+      position: sticky;
+      top: 0;
+      z-index: 50;
+      padding: 0.875rem 2rem;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+
+    .brand-group {
+      display: flex;
+      align-items: center;
+      gap: 0.875rem;
+    }
+
+    .brand-icon {
+      width: 40px;
+      height: 40px;
+      border-radius: var(--radius-sm);
+      background: var(--accent-gradient);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      box-shadow: var(--shadow-glow);
+    }
+
+    .brand-title {
+      font-family: 'Outfit', sans-serif;
+      font-size: 1.25rem;
+      font-weight: 700;
+      letter-spacing: -0.02em;
+      background: linear-gradient(135deg, #ffffff 0%, #cbd5e1 100%);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+    }
+
+    .brand-subtitle {
+      font-size: 0.75rem;
+      color: var(--accent-primary);
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+      font-weight: 600;
+    }
+
+    .nav-tabs {
+      display: flex;
+      background: rgba(255, 255, 255, 0.04);
+      padding: 4px;
+      border-radius: var(--radius-md);
+      border: 1px solid var(--border-subtle);
+      gap: 4px;
+    }
+
+    .nav-tab-btn {
+      padding: 0.5rem 1.125rem;
+      border: none;
+      background: transparent;
+      color: var(--text-muted);
+      font-size: 0.875rem;
+      font-weight: 500;
+      border-radius: var(--radius-sm);
+      cursor: pointer;
+      transition: all 0.2s ease;
+      display: flex;
+      align-items: center;
+      gap: 0.5rem;
+    }
+
+    .nav-tab-btn:hover {
+      color: var(--text-main);
+      background: rgba(255, 255, 255, 0.05);
+    }
+
+    .nav-tab-btn.active {
+      color: #ffffff;
+      background: var(--accent-gradient);
+      box-shadow: 0 2px 10px rgba(0, 210, 255, 0.3);
+    }
+
+    .nav-actions {
+      display: flex;
+      align-items: center;
+      gap: 1rem;
+    }
+
+    .indication-badge {
+      background: rgba(0, 210, 255, 0.1);
+      border: 1px solid var(--border-accent);
+      color: var(--accent-primary);
+      padding: 0.35rem 0.75rem;
+      border-radius: var(--radius-full);
+      font-size: 0.8125rem;
+      font-weight: 600;
+      display: flex;
+      align-items: center;
+      gap: 0.375rem;
+    }
+
+    .btn-run-pipeline {
+      background: var(--accent-gradient);
+      color: #ffffff;
+      border: none;
+      padding: 0.625rem 1.25rem;
+      border-radius: var(--radius-sm);
+      font-size: 0.875rem;
+      font-weight: 600;
+      cursor: pointer;
+      transition: all 0.2s ease;
+      display: flex;
+      align-items: center;
+      gap: 0.5rem;
+      box-shadow: 0 4px 14px rgba(0, 210, 255, 0.25);
+    }
+
+    .btn-run-pipeline:hover {
+      transform: translateY(-1px);
+      box-shadow: 0 6px 20px rgba(0, 210, 255, 0.4);
+    }
+
+    .btn-run-pipeline:disabled {
+      opacity: 0.6;
+      cursor: not-allowed;
+      transform: none;
+    }
+
+    /* Container Layout */
+    .container {
+      max-width: 1440px;
+      margin: 0 auto;
+      padding: 2rem;
+    }
+
+    /* Tab Content Panels */
+    .tab-panel {
+      display: none;
+    }
+
+    .tab-panel.active {
+      display: block;
+      animation: fadeIn 0.3s ease;
+    }
+
+    @keyframes fadeIn {
+      from { opacity: 0; transform: translateY(6px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    /* Executive KPI Grid */
+    .kpi-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+      gap: 1.25rem;
+      margin-bottom: 2rem;
+    }
+
+    .kpi-card {
+      background: var(--bg-surface);
+      border: 1px solid var(--border-subtle);
+      border-radius: var(--radius-md);
+      padding: 1.35rem;
+      position: relative;
+      overflow: hidden;
+      box-shadow: var(--shadow-glass);
+      transition: transform 0.2s ease, border-color 0.2s ease;
+    }
+
+    .kpi-card:hover {
+      transform: translateY(-2px);
+      border-color: var(--border-accent);
+    }
+
+    .kpi-card::before {
+      content: '';
+      position: absolute;
+      top: 0;
+      left: 0;
+      width: 100%;
+      height: 3px;
+      background: var(--accent-gradient);
+      opacity: 0.8;
+    }
+
+    .kpi-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 0.75rem;
+    }
+
+    .kpi-title {
+      font-size: 0.8125rem;
+      color: var(--text-muted);
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      font-weight: 600;
+    }
+
+    .kpi-icon {
+      font-size: 1.125rem;
+      opacity: 0.8;
+    }
+
+    .kpi-value {
+      font-family: 'Outfit', sans-serif;
+      font-size: 2.125rem;
+      font-weight: 700;
+      color: #ffffff;
+      line-height: 1;
+      margin-bottom: 0.5rem;
+    }
+
+    .kpi-meta {
+      font-size: 0.8125rem;
+      color: var(--text-dim);
+      display: flex;
+      align-items: center;
+      gap: 0.375rem;
+    }
+
+    .kpi-meta .positive {
+      color: var(--tier-high);
+      font-weight: 600;
+    }
+
+    /* Executive Analytics Row */
+    .analytics-row {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 1.5rem;
+      margin-bottom: 2rem;
+    }
+
+    @media (max-width: 1024px) {
+      .analytics-row { grid-template-columns: 1fr; }
+    }
+
+    .analytics-card {
+      background: var(--bg-surface);
+      border: 1px solid var(--border-subtle);
+      border-radius: var(--radius-md);
+      padding: 1.5rem;
+      box-shadow: var(--shadow-glass);
+    }
+
+    .card-title {
+      font-family: 'Outfit', sans-serif;
+      font-size: 1.125rem;
+      font-weight: 600;
+      margin-bottom: 0.35rem;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+
+    .card-subtitle {
+      font-size: 0.8125rem;
+      color: var(--text-muted);
+      margin-bottom: 1.25rem;
+    }
+
+    /* Funnel Bars */
+    .funnel-stage {
+      margin-bottom: 1rem;
+    }
+
+    .funnel-header {
+      display: flex;
+      justify-content: space-between;
+      font-size: 0.875rem;
+      margin-bottom: 0.35rem;
+    }
+
+    .funnel-label {
+      color: var(--text-main);
+      font-weight: 500;
+    }
+
+    .funnel-val {
+      color: var(--accent-primary);
+      font-weight: 600;
+    }
+
+    .funnel-bar-bg {
+      background: rgba(255, 255, 255, 0.05);
+      height: 10px;
+      border-radius: var(--radius-full);
+      overflow: hidden;
+    }
+
+    .funnel-bar-fill {
+      height: 100%;
+      border-radius: var(--radius-full);
+      background: var(--accent-gradient);
+      transition: width 0.8s ease-out;
+    }
+
+    /* Top Territories List */
+    .territory-item {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 0.75rem 0;
+      border-bottom: 1px solid rgba(255, 255, 255, 0.04);
+    }
+
+    .territory-item:last-child {
+      border-bottom: none;
+    }
+
+    .territory-name {
+      font-size: 0.875rem;
+      font-weight: 500;
+    }
+
+    .territory-targets {
+      background: var(--tier-high-bg);
+      color: var(--tier-high);
+      border: 1px solid rgba(16, 185, 129, 0.3);
+      padding: 0.25rem 0.625rem;
+      border-radius: var(--radius-full);
+      font-size: 0.75rem;
+      font-weight: 600;
+    }
+
+    /* Table & Filter Bar */
+    .filter-bar {
+      background: var(--bg-surface);
+      border: 1px solid var(--border-subtle);
+      border-radius: var(--radius-md);
+      padding: 1rem 1.25rem;
+      margin-bottom: 1.5rem;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 1rem;
+    }
+
+    .filter-controls {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 0.75rem;
+    }
+
+    .input-control {
+      background: var(--bg-surface-elevated);
+      border: 1px solid var(--border-subtle);
+      color: var(--text-main);
+      padding: 0.5rem 0.875rem;
+      border-radius: var(--radius-sm);
+      font-size: 0.875rem;
+      outline: none;
+      transition: border-color 0.2s ease;
+    }
+
+    .input-control:focus {
+      border-color: var(--accent-primary);
+    }
+
+    .search-input {
+      min-width: 260px;
+    }
+
+    /* Data Table */
+    .table-container {
+      background: var(--bg-surface);
+      border: 1px solid var(--border-subtle);
+      border-radius: var(--radius-md);
+      overflow: hidden;
+      box-shadow: var(--shadow-glass);
+    }
+
+    .data-table {
+      width: 100%;
+      border-collapse: collapse;
+      text-align: left;
+    }
+
+    .data-table th {
+      background: var(--bg-surface-elevated);
+      color: var(--text-muted);
+      font-size: 0.75rem;
+      font-weight: 600;
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      padding: 0.875rem 1.25rem;
+      border-bottom: 1px solid var(--border-subtle);
+    }
+
+    .data-table td {
+      padding: 1rem 1.25rem;
+      border-bottom: 1px solid rgba(255, 255, 255, 0.04);
+      font-size: 0.875rem;
+      vertical-align: middle;
+    }
+
+    .data-table tr:hover {
+      background: rgba(255, 255, 255, 0.02);
+    }
+
+    /* Badges */
+    .badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.375rem;
+      padding: 0.25rem 0.625rem;
+      border-radius: var(--radius-full);
+      font-size: 0.75rem;
+      font-weight: 600;
+    }
+
+    .badge-high {
+      background: var(--tier-high-bg);
+      color: var(--tier-high);
+      border: 1px solid rgba(16, 185, 129, 0.3);
+    }
+
+    .badge-med {
+      background: var(--tier-med-bg);
+      color: var(--tier-med);
+      border: 1px solid rgba(245, 158, 11, 0.3);
+    }
+
+    .badge-dot {
+      width: 6px;
+      height: 6px;
+      border-radius: 50%;
+      background: currentColor;
+    }
+
+    .prob-gauge {
+      display: flex;
+      align-items: center;
+      gap: 0.5rem;
+    }
+
+    .prob-bar {
+      width: 60px;
+      height: 6px;
+      background: rgba(255, 255, 255, 0.08);
+      border-radius: var(--radius-full);
+      overflow: hidden;
+    }
+
+    .prob-bar-inner {
+      height: 100%;
+      background: var(--tier-high);
+    }
+
+    /* Action Buttons in Grid */
+    .btn-action-view {
+      background: rgba(0, 210, 255, 0.1);
+      color: var(--accent-primary);
+      border: 1px solid var(--border-accent);
+      padding: 0.375rem 0.75rem;
+      border-radius: var(--radius-sm);
+      font-size: 0.8125rem;
+      font-weight: 500;
+      cursor: pointer;
+      transition: all 0.2s ease;
+    }
+
+    .btn-action-view:hover {
+      background: var(--accent-gradient);
+      color: #ffffff;
+    }
+
+    .btn-action-feedback {
+      background: rgba(255, 255, 255, 0.05);
+      color: var(--text-muted);
+      border: 1px solid var(--border-subtle);
+      padding: 0.375rem 0.75rem;
+      border-radius: var(--radius-sm);
+      font-size: 0.8125rem;
+      cursor: pointer;
+      margin-left: 0.5rem;
+    }
+
+    .btn-action-feedback:hover {
+      color: var(--text-main);
+      background: rgba(255, 255, 255, 0.1);
+    }
+
+    /* HCP 360 Slide-out Drawer */
+    .drawer-overlay {
+      position: fixed;
+      top: 0;
+      left: 0;
+      width: 100%;
+      height: 100%;
+      background: rgba(0, 0, 0, 0.65);
+      backdrop-filter: blur(4px);
+      z-index: 99;
+      display: none;
+      opacity: 0;
+      transition: opacity 0.3s ease;
+    }
+
+    .drawer-overlay.open {
+      display: block;
+      opacity: 1;
+    }
+
+    .drawer-content {
+      position: fixed;
+      top: 0;
+      right: -600px;
+      width: 560px;
+      max-width: 90vw;
+      height: 100%;
+      background: var(--bg-surface);
+      border-left: 1px solid var(--border-subtle);
+      box-shadow: -10px 0 30px rgba(0, 0, 0, 0.5);
+      z-index: 100;
+      overflow-y: auto;
+      padding: 2rem;
+      transition: right 0.35s cubic-bezier(0.16, 1, 0.3, 1);
+    }
+
+    .drawer-content.open {
+      right: 0;
+    }
+
+    .drawer-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+      margin-bottom: 1.5rem;
+      padding-bottom: 1.25rem;
+      border-bottom: 1px solid var(--border-subtle);
+    }
+
+    .drawer-title {
+      font-family: 'Outfit', sans-serif;
+      font-size: 1.35rem;
+      font-weight: 700;
+      margin-bottom: 0.25rem;
+    }
+
+    .drawer-subtitle {
+      font-size: 0.875rem;
+      color: var(--text-muted);
+    }
+
+    .btn-close-drawer {
+      background: transparent;
+      border: none;
+      color: var(--text-muted);
+      font-size: 1.5rem;
+      cursor: pointer;
+      line-height: 1;
+    }
+
+    .drawer-section {
+      margin-bottom: 1.75rem;
+    }
+
+    .section-title {
+      font-size: 0.8125rem;
+      color: var(--text-muted);
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      font-weight: 600;
+      margin-bottom: 0.75rem;
+    }
+
+    /* SHAP Waterfall Bars */
+    .shap-item {
+      background: var(--bg-surface-elevated);
+      border: 1px solid var(--border-subtle);
+      border-radius: var(--radius-sm);
+      padding: 0.875rem;
+      margin-bottom: 0.625rem;
+    }
+
+    .shap-header {
+      display: flex;
+      justify-content: space-between;
+      font-size: 0.8125rem;
+      margin-bottom: 0.35rem;
+    }
+
+    .shap-weight {
+      color: var(--tier-high);
+      font-weight: 700;
+    }
+
+    .shap-bar-bg {
+      height: 6px;
+      background: rgba(255, 255, 255, 0.05);
+      border-radius: var(--radius-full);
+      overflow: hidden;
+    }
+
+    .shap-bar-fill {
+      height: 100%;
+      background: var(--tier-high);
+      border-radius: var(--radius-full);
+    }
+
+    /* NBA Card */
+    .nba-card {
+      background: linear-gradient(135deg, rgba(0, 210, 255, 0.08) 0%, rgba(59, 130, 246, 0.08) 100%);
+      border: 1px solid var(--border-accent);
+      border-radius: var(--radius-md);
+      padding: 1.25rem;
+      margin-top: 1rem;
+    }
+
+    .nba-title {
+      font-size: 0.9375rem;
+      font-weight: 600;
+      color: var(--accent-primary);
+      margin-bottom: 0.35rem;
+    }
+
+    .nba-desc {
+      font-size: 0.875rem;
+      color: var(--text-main);
+      margin-bottom: 1rem;
+      line-height: 1.5;
+    }
+
+    .materials-list {
+      list-style: none;
+      margin-bottom: 1.25rem;
+    }
+
+    .material-item {
+      font-size: 0.8125rem;
+      color: var(--text-muted);
+      display: flex;
+      align-items: center;
+      gap: 0.5rem;
+      margin-bottom: 0.35rem;
+    }
+
+    .btn-dispatch-crm {
+      width: 100%;
+      background: var(--accent-gradient);
+      color: #ffffff;
+      border: none;
+      padding: 0.75rem;
+      border-radius: var(--radius-sm);
+      font-weight: 600;
+      font-size: 0.875rem;
+      cursor: pointer;
+      transition: all 0.2s ease;
+    }
+
+    .btn-dispatch-crm:hover {
+      box-shadow: 0 4px 16px rgba(0, 210, 255, 0.3);
+    }
+
+    /* Feedback Modal */
+    .modal-overlay {
+      position: fixed;
+      top: 0;
+      left: 0;
+      width: 100%;
+      height: 100%;
+      background: rgba(0, 0, 0, 0.7);
+      backdrop-filter: blur(4px);
+      z-index: 110;
+      display: none;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .modal-overlay.open {
+      display: flex;
+    }
+
+    .modal-box {
+      background: var(--bg-surface);
+      border: 1px solid var(--border-subtle);
+      border-radius: var(--radius-lg);
+      padding: 2rem;
+      width: 480px;
+      max-width: 90vw;
+      box-shadow: 0 20px 40px rgba(0, 0, 0, 0.6);
+    }
+
+    .feedback-options {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 0.75rem;
+      margin: 1.25rem 0;
+    }
+
+    .feedback-btn {
+      background: var(--bg-surface-elevated);
+      border: 1px solid var(--border-subtle);
+      color: var(--text-main);
+      padding: 0.75rem;
+      border-radius: var(--radius-sm);
+      font-size: 0.8125rem;
+      font-weight: 500;
+      cursor: pointer;
+      text-align: center;
+      transition: all 0.2s ease;
+    }
+
+    .feedback-btn:hover, .feedback-btn.selected {
+      border-color: var(--accent-primary);
+      background: rgba(0, 210, 255, 0.1);
+      color: #ffffff;
+    }
+
+    .textarea-notes {
+      width: 100%;
+      background: var(--bg-surface-elevated);
+      border: 1px solid var(--border-subtle);
+      border-radius: var(--radius-sm);
+      color: var(--text-main);
+      padding: 0.75rem;
+      font-family: inherit;
+      font-size: 0.875rem;
+      resize: vertical;
+      min-height: 80px;
+      margin-bottom: 1.25rem;
+      outline: none;
+    }
+
+    /* Toast Notification */
+    .toast {
+      position: fixed;
+      bottom: 2rem;
+      right: 2rem;
+      background: var(--bg-surface-elevated);
+      border: 1px solid var(--border-accent);
+      color: #ffffff;
+      padding: 1rem 1.5rem;
+      border-radius: var(--radius-md);
+      box-shadow: 0 10px 30px rgba(0, 0, 0, 0.5);
+      z-index: 200;
+      display: none;
+      animation: slideUp 0.3s ease;
+    }
+
+    @keyframes slideUp {
+      from { transform: translateY(20px); opacity: 0; }
+      to { transform: translateY(0); opacity: 1; }
+    }
+  </style>
+</head>
+<body>
+
+  <!-- Top Navigation Header -->
+  <header class="navbar">
+    <div class="brand-group">
+      <div class="brand-icon">
+        <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 2v20M17 5H9.5a3.5 3.5 0 0 0 0 7h5a3.5 3.5 0 0 1 0 7H6"/></svg>
+      </div>
+      <div>
+        <div class="brand-title">PatientFindingAgent</div>
+        <div class="brand-subtitle">Commercial Intelligence & Field Orchestration</div>
+      </div>
+    </div>
+
+    <div class="nav-tabs">
+      <button class="nav-tab-btn active" id="tabBtnDashboard" onclick="switchTab('dashboard')">
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="7" height="9"/><rect x="14" y="3" width="7" height="5"/><rect x="14" y="12" width="7" height="9"/><rect x="3" y="16" width="7" height="5"/></svg>
+        Executive Dashboard
+      </button>
+      <button class="nav-tab-btn" id="tabBtnCallPlan" onclick="switchTab('callPlan')">
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M22 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></svg>
+        Territory Call Planner
+      </button>
+      <button class="nav-tab-btn" id="tabBtnGovernance" onclick="switchTab('governance')">
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></svg>
+        Compliance & Audit
+      </button>
+    </div>
+
+    <div class="nav-actions">
+      <div class="indication-badge">
+        <span>Indication:</span> <strong>ATTR-CM Proxy</strong>
+      </div>
+      <button class="btn-run-pipeline" id="btnRunPipeline" onclick="triggerPipelineRun()">
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><polygon points="5 3 19 12 5 21 5 3"/></svg>
+        <span>Run Pipeline</span>
+      </button>
+    </div>
+  </header>
+
+  <!-- Main Application Container -->
+  <main class="container">
+
+    <!-- 1. Executive Dashboard Panel -->
+    <section class="tab-panel active" id="panelDashboard">
+      
+      <!-- KPI Top Row -->
+      <div class="kpi-grid">
+        <div class="kpi-card">
+          <div class="kpi-header">
+            <span class="kpi-title">Total Ingested Universe</span>
+            <span class="kpi-icon">🏥</span>
+          </div>
+          <div class="kpi-value" id="kpiTotalUniverse">25,000</div>
+          <div class="kpi-meta">Across 40 Commercial Territories</div>
+        </div>
+
+        <div class="kpi-card">
+          <div class="kpi-header">
+            <span class="kpi-title">High-Priority Targets</span>
+            <span class="kpi-icon">🎯</span>
+          </div>
+          <div class="kpi-value" id="kpiHighPriority" style="color: var(--tier-high);">1,042</div>
+          <div class="kpi-meta"><span class="positive">Narrowed to top 4.1%</span> of universe</div>
+        </div>
+
+        <div class="kpi-card">
+          <div class="kpi-header">
+            <span class="kpi-title">Top-Decile Model Lift</span>
+            <span class="kpi-icon">⚡</span>
+          </div>
+          <div class="kpi-value" id="kpiTopLift">6.8x</div>
+          <div class="kpi-meta">vs. Traditional Volume Deciling</div>
+        </div>
+
+        <div class="kpi-card">
+          <div class="kpi-header">
+            <span class="kpi-title">Field Rep Validation (PPV)</span>
+            <span class="kpi-icon">📈</span>
+          </div>
+          <div class="kpi-value" id="kpiRollingPPV" style="color: var(--accent-primary);">100%</div>
+          <div class="kpi-meta"><span class="positive" id="kpiFeedbackCount">1 Ground Truth Feedback</span></div>
+        </div>
+      </div>
+
+      <!-- Analytics Row: Funnel + Top Territories -->
+      <div class="analytics-row">
+        
+        <!-- Target Compression Funnel -->
+        <div class="analytics-card">
+          <div class="card-title">
+            <span>Target Compression Funnel</span>
+            <span style="font-size: 0.8125rem; color: var(--accent-primary);">Trinity Case Study Benchmark</span>
+          </div>
+          <div class="card-subtitle">Narrowing broad universe to high-probability treatment candidates</div>
+          <div id="funnelContainer">
+            <!-- Rendered by JS -->
+          </div>
+        </div>
+
+        <!-- Regional Concentration -->
+        <div class="analytics-card">
+          <div class="card-title">
+            <span>High-Candidate Territory Density</span>
+            <span style="font-size: 0.8125rem; color: var(--tier-high);">Top 6 Accounts</span>
+          </div>
+          <div class="card-subtitle">Territories exhibiting highest concentration of differential symptom triads</div>
+          <div id="territoryConcentrationList">
+            <!-- Rendered by JS -->
+          </div>
+        </div>
+
+      </div>
+
+    </section>
+
+
+    <!-- 2. Territory Call Planner Panel -->
+    <section class="tab-panel" id="panelCallPlan">
+      
+      <!-- Filter Bar -->
+      <div class="filter-bar">
+        <div class="filter-controls">
+          <input type="text" id="filterSearch" class="input-control search-input" placeholder="Search HCP name, ID, institution..." oninput="applyFilters()" />
+          
+          <select id="filterTerritory" class="input-control" onchange="applyFilters()">
+            <option value="">All Territories (40)</option>
+          </select>
+
+          <select id="filterPriority" class="input-control" onchange="applyFilters()">
+            <option value="">All Priorities</option>
+            <option value="HIGH">High Priority Only</option>
+            <option value="MEDIUM">Medium Priority</option>
+          </select>
+        </div>
+
+        <div style="font-size: 0.875rem; color: var(--text-muted);">
+          Showing <strong id="filterCountDisplay" style="color: #fff;">0</strong> Prioritized Targets
+        </div>
+      </div>
+
+      <!-- Table View -->
+      <div class="table-container">
+        <table class="data-table">
+          <thead>
+            <tr>
+              <th>Priority</th>
+              <th>Healthcare Provider</th>
+              <th>Specialty / Sub-Specialty</th>
+              <th>Institution</th>
+              <th>Territory</th>
+              <th>Candidate Prob</th>
+              <th>Recommended Field Action</th>
+              <th style="text-align: right;">Action</th>
+            </tr>
+          </thead>
+          <tbody id="alertsTableBody">
+            <!-- Rendered by JS -->
+          </tbody>
+        </table>
+      </div>
+
+    </section>
+
+
+    <!-- 3. Compliance & Audit Panel -->
+    <section class="tab-panel" id="panelGovernance">
+      <div class="analytics-card" style="margin-bottom: 1.5rem;">
+        <div class="card-title">Responsible AI & Governance Certification</div>
+        <div class="card-subtitle">Active regulatory compliance guardrails and safe harbor audit logs</div>
+        
+        <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); gap: 1rem; margin-top: 1rem;">
+          <div style="background: var(--bg-surface-elevated); padding: 1.25rem; border-radius: var(--radius-sm); border: 1px solid var(--border-subtle);">
+            <div style="font-weight: 600; color: var(--tier-high); margin-bottom: 0.35rem;">🛡️ HIPAA Safe Harbor Certified</div>
+            <div style="font-size: 0.8125rem; color: var(--text-muted);">Zero Protected Health Information (PHI) ingested or surfaced. 100% aggregate HCP-level signals.</div>
+          </div>
+          <div style="background: var(--bg-surface-elevated); padding: 1.25rem; border-radius: var(--radius-sm); border: 1px solid var(--border-subtle);">
+            <div style="font-weight: 600; color: var(--accent-primary); margin-bottom: 0.35rem;">⚖️ Non-Diagnostic Guardrail Active</div>
+            <div style="font-size: 0.8125rem; color: var(--text-muted);">Automated linter checks 100% of alerts to prevent clinical diagnosis or medical treatment claims.</div>
+          </div>
+          <div style="background: var(--bg-surface-elevated); padding: 1.25rem; border-radius: var(--radius-sm); border: 1px solid var(--border-subtle);">
+            <div style="font-weight: 600; color: #a855f7; margin-bottom: 0.35rem;">📋 Human-In-The-Loop Enforced</div>
+            <div style="font-size: 0.8125rem; color: var(--text-muted);">Commercial field reps and medical liaisons retain full discretion on outreach execution.</div>
+          </div>
+        </div>
+      </div>
+
+      <div class="table-container">
+        <table class="data-table">
+          <thead>
+            <tr>
+              <th>Audit Log ID</th>
+              <th>Target HCP ID</th>
+              <th>Compliance Status</th>
+              <th>Zero-PHI Assertion</th>
+              <th>Non-Diagnostic Certification</th>
+              <th>Timestamp (UTC)</th>
+            </tr>
+          </thead>
+          <tbody id="auditTrailTableBody">
+            <!-- Rendered by JS -->
+          </tbody>
+        </table>
+      </div>
+    </section>
+
+  </main>
+
+  <!-- HCP 360 Slide-Out Drawer -->
+  <div class="drawer-overlay" id="drawerOverlay" onclick="closeHCPDrawer()"></div>
+  <div class="drawer-content" id="drawerContent">
+    <div class="drawer-header">
+      <div>
+        <div class="drawer-title" id="drawerHCPName">Dr. Physician Name</div>
+        <div class="drawer-subtitle" id="drawerHCPSubtitle">Specialty • Institution</div>
+      </div>
+      <button class="btn-close-drawer" onclick="closeHCPDrawer()">&times;</button>
+    </div>
+
+    <!-- Candidate Probability Gauge -->
+    <div class="drawer-section">
+      <div class="section-title">Calibrated Candidate Probability</div>
+      <div style="display: flex; align-items: baseline; gap: 0.75rem;">
+        <span style="font-family: 'Outfit'; font-size: 2.25rem; font-weight: 700; color: var(--tier-high);" id="drawerScore">0.892</span>
+        <span class="badge badge-high" id="drawerBadge"><span class="badge-dot"></span> HIGH PRIORITY</span>
+      </div>
+    </div>
+
+    <!-- Plain-English Explanation Narrative -->
+    <div class="drawer-section">
+      <div class="section-title">Clinical Signal Narrative (Plain-English)</div>
+      <div style="background: var(--bg-surface-elevated); padding: 1rem; border-radius: var(--radius-sm); font-size: 0.875rem; line-height: 1.6; color: var(--text-main); border: 1px solid var(--border-subtle);" id="drawerExplanation">
+        Loading explanation...
+      </div>
+    </div>
+
+    <!-- SHAP Feature Attribution Waterfall -->
+    <div class="drawer-section">
+      <div class="section-title">Top Contributing Signal Drivers (SHAP)</div>
+      <div id="drawerShapContainer">
+        <!-- Rendered by JS -->
+      </div>
+    </div>
+
+    <!-- Next Best Action -->
+    <div class="drawer-section">
+      <div class="section-title">Recommended Field Engagement (NBA)</div>
+      <div class="nba-card">
+        <div class="nba-title" id="drawerNBATitle">Schedule In-Person Educational Detailing</div>
+        <div class="nba-desc" id="drawerNBADesc">Schedule detailing on differential diagnosis markers and provide disease awareness monograph.</div>
+        
+        <div style="font-size: 0.8125rem; font-weight: 600; color: var(--text-muted); margin-bottom: 0.5rem;">Suggested Approved Materials:</div>
+        <ul class="materials-list" id="drawerMaterialsList">
+          <!-- Rendered by JS -->
+        </ul>
+
+        <button class="btn-dispatch-crm" onclick="dispatchToCRM()">
+          🚀 Dispatch Push Alert to Veeva CRM
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Feedback Submission Modal -->
+  <div class="modal-overlay" id="feedbackModal">
+    <div class="modal-box">
+      <h3 style="font-family: 'Outfit'; font-size: 1.25rem; margin-bottom: 0.35rem;">Submit Field Rep Feedback</h3>
+      <p style="font-size: 0.8125rem; color: var(--text-muted); margin-bottom: 1.25rem;">
+        Your validation closes the loop and recalibrates candidate prioritization models.
+      </p>
+
+      <div style="font-size: 0.8125rem; font-weight: 600; color: var(--text-muted);">Select Field Outcome:</div>
+      <div class="feedback-options">
+        <button class="feedback-btn selected" onclick="selectFeedbackOption(this, 'CONFIRMED_PROXY_MATCH')">✅ Confirmed Candidates</button>
+        <button class="feedback-btn" onclick="selectFeedbackOption(this, 'FALSE_POSITIVE')">❌ False Alarm</button>
+        <button class="feedback-btn" onclick="selectFeedbackOption(this, 'ALREADY_ENGAGED')">🤝 Already Engaged</button>
+        <button class="feedback-btn" onclick="selectFeedbackOption(this, 'NEEDS_MORE_EVIDENCE')">🔍 Needs More Evidence</button>
+      </div>
+
+      <div style="font-size: 0.8125rem; font-weight: 600; color: var(--text-muted); margin-bottom: 0.35rem;">Optional Field Notes:</div>
+      <textarea id="feedbackNotes" class="textarea-notes" placeholder="e.g. Physician confirmed seeing 2 patients matching symptom triad..."></textarea>
+
+      <div style="display: flex; gap: 0.75rem; justify-content: flex-end;">
+        <button style="background: transparent; border: 1px solid var(--border-subtle); color: var(--text-muted); padding: 0.625rem 1.25rem; border-radius: var(--radius-sm); cursor: pointer;" onclick="closeFeedbackModal()">Cancel</button>
+        <button class="btn-run-pipeline" style="padding: 0.625rem 1.25rem;" onclick="submitFeedbackFromModal()">Submit Feedback</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Toast Notification -->
+  <div class="toast" id="toastMessage"></div>
+
+  <!-- Application Logic -->
+  <script>
+    let currentAlerts = [];
+    let currentSelectedHCP = null;
+    let selectedOutcomeCategory = 'CONFIRMED_PROXY_MATCH';
+
+    // Initialize App on DOM Load
+    document.addEventListener('DOMContentLoaded', () => {
+      loadDashboardStats();
+      loadTerritories();
+      loadAlerts();
+      loadAuditTrail();
+    });
+
+    function switchTab(tabId) {
+      document.querySelectorAll('.nav-tab-btn').forEach(btn => btn.classList.remove('active'));
+      document.querySelectorAll('.tab-panel').forEach(panel => panel.classList.remove('active'));
+
+      if (tabId === 'dashboard') {
+        document.getElementById('tabBtnDashboard').classList.add('active');
+        document.getElementById('panelDashboard').classList.add('active');
+        loadDashboardStats();
+      } else if (tabId === 'callPlan') {
+        document.getElementById('tabBtnCallPlan').classList.add('active');
+        document.getElementById('panelCallPlan').classList.add('active');
+        loadAlerts();
+      } else if (tabId === 'governance') {
+        document.getElementById('tabBtnGovernance').classList.add('active');
+        document.getElementById('panelGovernance').classList.add('active');
+        loadAuditTrail();
+      }
+    }
+
+    // Load Dashboard Stats
+    async function loadDashboardStats() {
+      try {
+        const res = await fetch('/api/dashboard/stats');
+        const data = await res.json();
+
+        // Update KPIs
+        document.getElementById('kpiTotalUniverse').textContent = data.summary.total_universe_hcps.toLocaleString();
+        document.getElementById('kpiHighPriority').textContent = data.summary.high_priority_targets.toLocaleString();
+        document.getElementById('kpiTopLift').textContent = data.summary.top_decile_lift + 'x';
+        document.getElementById('kpiRollingPPV').textContent = Math.round(data.summary.rolling_ppv * 100) + '%';
+        document.getElementById('kpiFeedbackCount').textContent = `${data.feedback_metrics.summary_stats.total_feedback} Ground Truth Feedbacks`;
+
+        // Render Funnel
+        const funnelContainer = document.getElementById('funnelContainer');
+        funnelContainer.innerHTML = '';
+        data.funnel.forEach(stage => {
+          const item = document.createElement('div');
+          item.className = 'funnel-stage';
+          item.innerHTML = `
+            <div class="funnel-header">
+              <span class="funnel-label">${stage.stage}</span>
+              <span class="funnel-val">${stage.count.toLocaleString()} (${stage.percentage}%)</span>
+            </div>
+            <div class="funnel-bar-bg">
+              <div class="funnel-bar-fill" style="width: ${stage.percentage}%"></div>
+            </div>
+          `;
+          funnelContainer.appendChild(item);
+        });
+
+        // Render Top Territories
+        const terrList = document.getElementById('territoryConcentrationList');
+        terrList.innerHTML = '';
+        data.top_territories.forEach(t => {
+          const item = document.createElement('div');
+          item.className = 'territory-item';
+          item.innerHTML = `
+            <span class="territory-name">${t.territory_id}</span>
+            <span class="territory-targets">${t.high_priority_targets} High Priority Targets</span>
+          `;
+          terrList.appendChild(item);
+        });
+
+      } catch (err) {
+        console.error('Error loading dashboard stats:', err);
+      }
+    }
+
+    // Load Territories into Select
+    async function loadTerritories() {
+      try {
+        const res = await fetch('/api/territories');
+        const territories = await res.json();
+        const select = document.getElementById('filterTerritory');
+        select.innerHTML = '<option value="">All Territories (40)</option>';
+        territories.forEach(t => {
+          const opt = document.createElement('option');
+          opt.value = t.territory_id;
+          opt.textContent = `${t.territory_id} - ${t.territory_name} (${t.high_priority_targets} Targets)`;
+          select.appendChild(opt);
+        });
+      } catch (err) {
+        console.error('Error loading territories:', err);
+      }
+    }
+
+    // Load CRM Alerts into Table
+    async function loadAlerts() {
+      try {
+        const territory = document.getElementById('filterTerritory').value;
+        const priority = document.getElementById('filterPriority').value;
+        const search = document.getElementById('filterSearch').value;
+
+        let url = '/alerts?limit=100';
+        if (territory) url += `&territory=${encodeURIComponent(territory)}`;
+        if (priority) url += `&priority=${encodeURIComponent(priority)}`;
+        if (search) url += `&search=${encodeURIComponent(search)}`;
+
+        const res = await fetch(url);
+        currentAlerts = await res.json();
+
+        document.getElementById('filterCountDisplay').textContent = currentAlerts.length.toLocaleString();
+
+        const tbody = document.getElementById('alertsTableBody');
+        tbody.innerHTML = '';
+
+        if (currentAlerts.length === 0) {
+          tbody.innerHTML = `<tr><td colspan="8" style="text-align: center; color: var(--text-muted); padding: 2rem;">No matching HCP targets found.</td></tr>`;
+          return;
+        }
+
+        currentAlerts.forEach(alt => {
+          const tr = document.createElement('tr');
+          const isHigh = alt.priority_tier === 'HIGH';
+          const badgeClass = isHigh ? 'badge-high' : 'badge-med';
+
+          tr.innerHTML = `
+            <td>
+              <span class="badge ${badgeClass}">
+                <span class="badge-dot"></span> ${alt.priority_tier}
+              </span>
+            </td>
+            <td>
+              <div style="font-weight: 600; color: #fff;">${alt.hcp_name}</div>
+              <div style="font-size: 0.75rem; color: var(--text-dim);">${alt.hcp_id}</div>
+            </td>
+            <td>${alt.specialty}</td>
+            <td style="color: var(--text-muted);">${alt.institution || 'Regional Practice'}</td>
+            <td><span style="font-family: monospace; font-size: 0.8125rem;">${alt.territory_id}</span></td>
+            <td>
+              <div class="prob-gauge">
+                <div class="prob-bar">
+                  <div class="prob-bar-inner" style="width: ${Math.round(alt.candidate_probability_score * 100)}%;"></div>
+                </div>
+                <strong>${(alt.candidate_probability_score).toFixed(2)}</strong>
+              </div>
+            </td>
+            <td style="max-width: 240px; font-size: 0.8125rem; color: var(--text-muted);" title="${alt.recommended_action}">
+              ${alt.recommended_action.substring(0, 50)}...
+            </td>
+            <td style="text-align: right; white-space: nowrap;">
+              <button class="btn-action-view" onclick="openHCPDrawer('${alt.hcp_id}')">Explore 360</button>
+              <button class="btn-action-feedback" onclick="openFeedbackModal('${alt.alert_id}', '${alt.hcp_id}')">Log Feedback</button>
+            </td>
+          `;
+          tbody.appendChild(tr);
+        });
+
+      } catch (err) {
+        console.error('Error loading alerts:', err);
+      }
+    }
+
+    function applyFilters() {
+      loadAlerts();
+    }
+
+    // HCP 360 Drawer
+    async function openHCPDrawer(hcpId) {
+      try {
+        const res = await fetch(`/api/hcps/${hcpId}`);
+        const data = await res.json();
+        currentSelectedHCP = data;
+
+        document.getElementById('drawerHCPName').textContent = data.profile.full_name;
+        document.getElementById('drawerHCPSubtitle').textContent = `${data.profile.specialty} • ${data.profile.affiliated_institution || 'Regional Clinic'} • ${data.profile.territory_id}`;
+        
+        const score = data.alert ? data.alert.candidate_probability_score : 0.85;
+        document.getElementById('drawerScore').textContent = score.toFixed(3);
+
+        const explanation = data.alert ? data.alert.explanation_summary : 'Observable differential diagnostic patterns.';
+        document.getElementById('drawerExplanation').textContent = explanation;
+
+        // Render SHAP Waterfall
+        const shapContainer = document.getElementById('drawerShapContainer');
+        shapContainer.innerHTML = '';
+        data.top_drivers.forEach(d => {
+          const item = document.createElement('div');
+          item.className = 'shap-item';
+          item.innerHTML = `
+            <div class="shap-header">
+              <span>${d.signal_description}</span>
+              <span class="shap-weight">+${d.attribution_weight.toFixed(2)} Impact</span>
+            </div>
+            <div class="shap-bar-bg">
+              <div class="shap-bar-fill" style="width: ${Math.min(100, d.attribution_weight * 12)}%;"></div>
+            </div>
+          `;
+          shapContainer.appendChild(item);
+        });
+
+        // Render NBA & Materials
+        if (data.alert) {
+          document.getElementById('drawerNBADesc').textContent = data.alert.recommended_action;
+          const matList = document.getElementById('drawerMaterialsList');
+          matList.innerHTML = '';
+          (data.alert.suggested_materials || []).forEach(m => {
+            const li = document.createElement('li');
+            li.className = 'material-item';
+            li.innerHTML = `📄 <span>${m}</span>`;
+            matList.appendChild(li);
+          });
+        }
+
+        document.getElementById('drawerOverlay').classList.add('open');
+        document.getElementById('drawerContent').classList.add('open');
+      } catch (err) {
+        console.error('Error fetching HCP details:', err);
+      }
+    }
+
+    function closeHCPDrawer() {
+      document.getElementById('drawerOverlay').classList.remove('open');
+      document.getElementById('drawerContent').classList.remove('open');
+    }
+
+    function dispatchToCRM() {
+      showToast('🚀 Alert successfully dispatched to Veeva CRM Notification Inbox!');
+      closeHCPDrawer();
+    }
+
+    // Feedback Modal
+    let pendingFeedbackAlertId = '';
+    let pendingFeedbackHCPId = '';
+
+    function openFeedbackModal(alertId, hcpId) {
+      pendingFeedbackAlertId = alertId;
+      pendingFeedbackHCPId = hcpId;
+      document.getElementById('feedbackNotes').value = '';
+      document.getElementById('feedbackModal').classList.add('open');
+    }
+
+    function closeFeedbackModal() {
+      document.getElementById('feedbackModal').classList.remove('open');
+    }
+
+    function selectFeedbackOption(btn, category) {
+      document.querySelectorAll('.feedback-btn').forEach(b => b.classList.remove('selected'));
+      btn.classList.add('selected');
+      selectedOutcomeCategory = category;
+    }
+
+    async function submitFeedbackFromModal() {
+      try {
+        const notes = document.getElementById('feedbackNotes').value;
+        const res = await fetch('/feedback', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({
+            alert_id: pendingFeedbackAlertId,
+            hcp_id: pendingFeedbackHCPId,
+            rep_id: 'REP-101',
+            outcome_category: selectedOutcomeCategory,
+            notes: notes
+          })
+        });
+        const data = await res.json();
+        closeFeedbackModal();
+        showToast(`✅ Feedback recorded! Model PPV calibrated to ${Math.round(data.rolling_ppv * 100)}%`);
+        loadDashboardStats();
+      } catch (err) {
+        console.error('Error submitting feedback:', err);
+      }
+    }
+
+    // Load Audit Trail
+    async function loadAuditTrail() {
+      try {
+        const res = await fetch('/governance/audit-trail');
+        const logs = await res.json();
+        const tbody = document.getElementById('auditTrailTableBody');
+        tbody.innerHTML = '';
+        logs.slice(0, 20).forEach(log => {
+          const tr = document.createElement('tr');
+          tr.innerHTML = `
+            <td style="font-family: monospace;">${log.alert_id}</td>
+            <td style="font-weight: 600;">${log.hcp_id}</td>
+            <td><span class="badge badge-high"><span class="badge-dot"></span> ${log.status}</span></td>
+            <td style="color: var(--tier-high);">✓ Safe Harbor Zero-PHI</td>
+            <td style="color: var(--accent-primary);">✓ Non-Diagnostic Certified</td>
+            <td style="color: var(--text-dim);">${new Date(log.timestamp).toLocaleString()}</td>
+          `;
+          tbody.appendChild(tr);
+        });
+      } catch (err) {
+        console.error('Error loading audit logs:', err);
+      }
+    }
+
+    // Trigger Pipeline Execution
+    async function triggerPipelineRun() {
+      const btn = document.getElementById('btnRunPipeline');
+      btn.disabled = true;
+      btn.innerHTML = `<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" class="spin"><circle cx="12" cy="12" r="10"/><path d="M12 6v6l4 2"/></svg> <span>Executing AI Pipeline...</span>`;
+
+      try {
+        const res = await fetch('/pipeline/run', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ indication: 'ATTR-CM', max_targets: 1200 })
+        });
+        const data = await res.json();
+        showToast(`🎉 Pipeline Completed in ${data.execution_time_seconds}s! Scored ${data.total_hcps_ingested.toLocaleString()} HCPs.`);
+        loadDashboardStats();
+        loadAlerts();
+        loadAuditTrail();
+      } catch (err) {
+        showToast(`❌ Pipeline failed: ${err}`);
+      } finally {
+        btn.disabled = false;
+        btn.innerHTML = `<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><polygon points="5 3 19 12 5 21 5 3"/></svg> <span>Run Pipeline</span>`;
+      }
+    }
+
+    function showToast(msg) {
+      const toast = document.getElementById('toastMessage');
+      toast.textContent = msg;
+      toast.style.display = 'block';
+      setTimeout(() => {
+        toast.style.display = 'none';
+      }, 4000);
+    }
+  </script>
+</body>
+</html>

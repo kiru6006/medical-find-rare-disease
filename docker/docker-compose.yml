@@ -1,0 +1,17 @@
+version: '3.8'
+
+services:
+  patient-finding-agent:
+    build:
+      context: ..
+      dockerfile: docker/Dockerfile
+    container_name: patient-finding-agent-api
+    ports:
+      - "8000:8000"
+    environment:
+      - ENVIRONMENT=production
+      - LOG_LEVEL=INFO
+    volumes:
+      - ../data/synthetic:/app/data/synthetic
+      - ../configs:/app/configs
+    restart: unless-stopped

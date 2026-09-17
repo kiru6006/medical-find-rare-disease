@@ -1,0 +1,37 @@
+# Responsible AI & Compliance Guardrail Rules
+
+governance:
+  enforce_strict_zero_phi: true
+  enforce_non_diagnostic_language: true
+  audit_logging_enabled: true
+
+forbidden_terms_blacklist:
+  - "diagnosed patient"
+  - "diagnosed patients"
+  - "patient has disease"
+  - "patient confirmed"
+  - "prescribe immediately"
+  - "clinical diagnosis"
+  - "treatment mandate"
+  - "guaranteed patient"
+  - "positive diagnosis"
+  - "identifiable patient"
+
+allowed_approved_phrases:
+  - "candidate signal"
+  - "differential diagnostic pattern"
+  - "symptom cluster proxy"
+  - "educational detailing recommended"
+  - "disease awareness outreach"
+  - "high-probability treatment candidate"
+  - "treatment-candidate probability"
+
+phi_detection_patterns:
+  ssn_regex: "\\b\\d{3}-\\d{2}-\\d{4}\\b"
+  phone_regex: "\\b\\(?\\d{3}\\)?[-.\\s]?\\d{3}[-.\\s]?\\d{4}\\b"
+  email_regex: "\\b[A-Za-z0-9._%+-]+@[A-Za-z0-9.-]+\\.[A-Z|a-z]{2,7}\\b"
+
+disclaimer_statement: >-
+  NOTICE: Commercial Analytics Support Tool Only. This signal represents an aggregate HCP-level
+  prioritization index and does NOT diagnose individual patients, provide medical advice,
+  or mandate clinical treatment. Field actions are subject to authorized human review.

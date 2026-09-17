@@ -1,0 +1,68 @@
+# CRM Alert & Next Best Action Rule Configurations
+
+alert_dispatch:
+  default_expiration_days: 30
+  push_enabled: true
+  pull_enabled: true
+  supported_channels:
+    - "CRM_PUSH_ALERT"
+    - "CALL_PLAN_PULL"
+    - "INSIDE_SALES"
+
+next_best_action_rules:
+  - rule_id: "NBA_RULE_01"
+    name: "High Priority - Detailing Needed"
+    condition:
+      min_probability: 0.75
+      max_days_since_detail: 30
+    action:
+      action_code: "NBA_DETAIL_DIFFERENTIAL_DX"
+      title: "Schedule In-Person Educational Detailing"
+      description: "Schedule in-person educational detailing on differential diagnosis markers; provide disease awareness monograph."
+      materials:
+        - "MAT-ATTR-DIFF-DX-2026.pdf"
+        - "MAT-TESTING-LOCATOR-CARD.pdf"
+      channel: "CRM_PUSH_ALERT"
+
+  - rule_id: "NBA_RULE_02"
+    name: "High Priority - Recently Engaged"
+    condition:
+      min_probability: 0.75
+      min_days_since_detail: 0
+      max_days_since_detail: 14
+    action:
+      action_code: "NBA_DIGITAL_FOLLOWUP"
+      title: "Deliver Digital Follow-Up Packet"
+      description: "Deliver follow-up digital disease awareness packet & diagnostic testing locator to build upon recent discussion."
+      materials:
+        - "MAT-DIGITAL-DIAGNOSTIC-TOOLKIT.pdf"
+      channel: "INSIDE_SALES"
+
+  - rule_id: "NBA_RULE_03"
+    name: "Medium Priority - Community Education"
+    condition:
+      min_probability: 0.50
+      max_probability: 0.749
+    action:
+      action_code: "NBA_INSIDE_SALES_WEBINAR"
+      title: "Inside Sales Virtual Outreach"
+      description: "Inside sales virtual outreach with invitation to regional diagnostic CME webinar."
+      materials:
+        - "MAT-CME-INVITATION-LINK.pdf"
+      channel: "INSIDE_SALES"
+
+  - rule_id: "NBA_RULE_04"
+    name: "Low Priority - Monitoring Pool"
+    condition:
+      min_probability: 0.0
+      max_probability: 0.499
+    action:
+      action_code: "NBA_MONITOR_SIGNALS"
+      title: "Monitor for Clinical Trajectory Changes"
+      description: "Maintain in quarterly monitoring pool. No active sales outreach recommended."
+      materials: []
+      channel: "CALL_PLAN_PULL"
+
+cooldown_rules:
+  false_positive_cooldown_days: 90
+  rep_dismissed_cooldown_days: 60

@@ -1,0 +1,56 @@
+# Machine Learning & Candidate Scoring Configuration
+
+model_meta:
+  model_name: "PatientFinding-LightGBM-Calibrated"
+  version: "1.4.0"
+  therapeutic_area: "Rare Cardiovascular / Metabolic"
+  target_indication: "Transthyretin Amyloidosis Proxy (ATTR-CM)"
+  random_seed: 42
+
+training:
+  test_size: 0.20
+  calibration_size: 0.15
+  stratify_by_label: true
+  n_splits_cv: 5
+
+algorithm:
+  type: "lightgbm"
+  hyperparameters:
+    n_estimators: 250
+    learning_rate: 0.035
+    max_depth: 5
+    num_leaves: 31
+    subsample: 0.85
+    colsample_bytree: 0.80
+    min_child_samples: 20
+    class_weight: "balanced"
+    random_state: 42
+
+calibration:
+  method: "isotonic"  # "isotonic" or "sigmoid"
+  cv_folds: 3
+
+thresholds:
+  high_priority_probability: 0.75
+  medium_priority_probability: 0.50
+  low_priority_probability: 0.25
+  target_universe_cap: 1200  # Narrow to top ~1,000-1,200 nationwide
+
+features:
+  symptom_cluster_features:
+    - "feat_symptom_triad_count_36m"
+    - "feat_lvh_with_neuropathy_ratio"
+    - "feat_carpal_tunnel_bilateral_flag"
+  trajectory_features:
+    - "feat_median_diagnostic_delay_days"
+    - "feat_multispecialist_visit_count"
+    - "feat_unexplained_ed_visit_rate"
+  treatment_features:
+    - "feat_refractory_hf_med_rate"
+    - "feat_treatment_escalation_count"
+  graph_features:
+    - "feat_coe_referral_velocity"
+    - "feat_outward_specialist_degree"
+  hcp_context_features:
+    - "feat_hcp_patient_volume_decile"
+    - "feat_recent_crm_touches"
