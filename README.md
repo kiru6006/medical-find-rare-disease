@@ -65,6 +65,22 @@ Identifying diagnosed or clinically eligible patients with rare diseases is one 
 
 ---
 
+## 📸 Visual Use Case Gallery
+
+For full-resolution previews and deep-dive clinical workflow explanations, see the dedicated [**docs/SCREENSHOTS.md**](docs/SCREENSHOTS.md) gallery.
+
+| Use Case | Description | Visual Preview |
+| :--- | :--- | :--- |
+| **UC-01: Executive Portfolio Intelligence** | Macro commercial KPI dashboard with dynamic Target Compression Funnel (25,480 &rarr; 1,020 &rarr; 420 HCPs). | [![UC-01](docs/screenshots/uc01_executive_dashboard.png)](docs/SCREENSHOTS.md#uc-01-executive-portfolio-intelligence--target-funnel) |
+| **UC-02: Territory Call Planner** | Interactive territory filtering (`TERR-NE-01`, `TERR-SO-27`), multi-attribute prioritization, and candidate scores. | [![UC-02](docs/screenshots/uc02_territory_call_planner.png)](docs/SCREENSHOTS.md#uc-02-territory-call-planner--multi-attribute-hcp-prioritization) |
+| **UC-03: HCP 360 & TreeSHAP Drivers** | Slide-out drawer with calibrated probability gauge, signal weights, and clinical proxy feature contributions. | [![UC-03](docs/screenshots/uc03_hcp_360_shap_waterfall.png)](docs/SCREENSHOTS.md#uc-03-hcp-360--treeshap-feature-attribution-waterfall) |
+| **UC-04: Next Best Action & CRM Push** | Compliant scientific detailing recommendations, MLR-approved collateral links, and Veeva CRM dispatch. | [![UC-04](docs/screenshots/uc04_next_best_action_crm_push.png)](docs/SCREENSHOTS.md#uc-04-next-best-action-nba-engine--veeva-crm-dispatch) |
+| **UC-05: Closed-Loop Field Feedback** | Rep outcome validation modal (*Confirmed Proxy*, *False Positive*, etc.) driving continuous ML recalibration. | [![UC-05](docs/screenshots/uc05_field_feedback_learning.png)](docs/SCREENSHOTS.md#uc-05-closed-loop-field-feedback--rolling-calibration) |
+| **UC-06: Responsible AI Governance** | Zero-PHI assertion scanner, non-diagnostic disclaimer verification, and immutable compliance audit logs. | [![UC-06](docs/screenshots/uc06_compliance_audit_trail.png)](docs/SCREENSHOTS.md#uc-06-responsible-ai-governance-zero-phi-audit--non-diagnostic-guardrails) |
+| **UC-07: Pipeline Orchestration** | On-demand execution of data intake, feature generation, LightGBM scoring, and alert dispatch. | [![UC-07](docs/screenshots/uc07_pipeline_orchestration.png)](docs/SCREENSHOTS.md#uc-07-real-time-machine-learning-pipeline-orchestration) |
+
+---
+
 ## ⚠️ Important Boundary & Non-Diagnostic Disclaimer
 
 > ### **NON-DIAGNOSTIC / COMMERCIAL ANALYTICS USE ONLY**
@@ -210,6 +226,8 @@ rare-disease-patient-finding-agent/
 │   ├── alert_rules.yaml                      # Priority tiers, NBA rules, routing
 │   └── compliance_rules.yaml                 # Non-diagnostic guardrails & terms blacklist
 ├── docs/
+│   ├── SCREENSHOTS.md                        # Visual use-case walkthrough & screenshot gallery
+│   ├── screenshots/                          # High-resolution UI screenshots by use case
 │   ├── business_case.md                      # Commercial friction & Trinity case study mapping
 │   ├── product_requirements.md               # User personas, PRD, acceptance criteria
 │   ├── agent_architecture.md                 # 7-Agent micro-agent design & Mermaid diagrams
