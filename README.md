@@ -11,7 +11,7 @@
 
 > **An enterprise-grade AI/ML commercial analytics and field force orchestration agent for rare disease therapeutics**, inspired by the [Trinity Life Sciences Case Study](https://trinitylifesciences.com/resources/improving-targeting-precision-and-field-force-direction-through-aiml-based-patient-finding/) on improving targeting precision and field direction through AIML-based patient finding.
 
-**GitHub Repository**: [https://github.com/kiru6006/rare-disease-patient-finding-agent](https://github.com/kiru6006/rare-disease-patient-finding-agent)
+**GitHub Repository**: [https://github.com/kiru6006/medical-find-rare-disease](https://github.com/kiru6006/medical-find-rare-disease)
 
 ---
 
@@ -127,7 +127,7 @@ For full-resolution previews and deep-dive clinical workflow explanations, see t
 
 ```bash
 # Clone the repository
-git clone https://github.com/kiru6006/rare-disease-patient-finding-agent.git
+git clone https://github.com/kiru6006/medical-find-rare-disease.git
 cd rare-disease-patient-finding-agent
 
 # Create virtual environment
